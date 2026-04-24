@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberGuard | Advanced Threat Intelligence</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- Particle canvas background -->
+    <canvas id="particle-canvas"></canvas>
+    <!-- Animated gradient overlay -->
+    <div class="bg-gradient-flow"></div>
+    
+    <header class="header">
+        <div class="logo">
+            <i class="fa-solid fa-spider"></i>
+            <span>CyberGuard AI</span>
+        </div>
+        <p class="subtitle">Spider-Sense Threat Intelligence Engine</p>
+    </header>
+
+    <main class="container">
+        
+        <!-- Tab Switcher -->
+        <div class="tabs-container" id="tabs-container">
+            <button class="tab-btn active" data-target="upload-card">
+                <i class="fa-solid fa-file-shield"></i> File Scan
+            </button>
+            <button class="tab-btn" data-target="url-card">
+                <i class="fa-solid fa-link"></i> Link Scan
+            </button>
+            <button class="tab-btn" data-target="email-card">
+                <i class="fa-solid fa-envelope-open-text"></i> Email Scan
+            </button>
+            <button class="tab-btn" data-target="hash-card">
+                <i class="fa-solid fa-fingerprint"></i> Hash Lookup
+            </button>
+        </div>
+
+        <!-- 1. Upload Zone -->
+        <div class="card input-card active" id="upload-card">
+            <div class="drop-zone" id="drop-zone">
+                <i class="fa-solid fa-cloud-arrow-up icon"></i>
+                <h2>Drag & Drop Binary File Here</h2>
+                <p>or click to browse from your system</p>
+                <input type="file" id="file-input" hidden>
+            </div>
+        </div>
+
+        <!-- 2. URL Zone -->
+        <div class="card input-card hidden" id="url-card">
+            <div class="text-input-zone">
+                <i class="fa-solid fa-globe icon"></i>
+                <h2>Scan Website URL</h2>
+                <p>Enter a suspicious link to verify its reputation</p>
+                <input type="text" id="url-input" class="cyber-input" placeholder="https://example.com/login" autocomplete="off">
+                <button class="btn-primary" id="scan-url-btn">Execute Link Scan</button>
+            </div>
+        </div>
+
+        <!-- 3. Email Zone -->
+        <div class="card input-card hidden" id="email-card">
+            <div class="text-input-zone">
+                <i class="fa-solid fa-paper-plane icon"></i>
+                <h2>Email Threat Analyzer</h2>
+                <p>Paste the full email (headers + body). We check for phishing, credential theft, scam links & attachment lures.</p>
+                <textarea id="email-input" class="cyber-textarea" style="height:160px" placeholder="From: support@paypa1.com&#10;Reply-To: attacker@evil.com&#10;&#10;Dear Customer, your account will be suspended. Verify now at http://bit.ly/phish"></textarea>
+                <div class="email-tips">
+                    <span><i class="fa-solid fa-circle-check"></i> Checks urgency keywords</span>
+                    <span><i class="fa-solid fa-circle-check"></i> Detects spoofed senders</span>
+                    <span><i class="fa-solid fa-circle-check"></i> Extracts & scans links</span>
+                    <span><i class="fa-solid fa-circle-check"></i> Crypto scam detection</span>
+                </div>
+                <button class="btn-primary" id="scan-email-btn">Analyze Email Content</button>
+            </div>
+        </div>
+
+        <!-- 4. Hash Lookup Zone -->
+        <div class="card input-card hidden" id="hash-card">
+            <div class="text-input-zone">
+                <i class="fa-solid fa-fingerprint icon"></i>
+                <h2>File Hash Lookup</h2>
+                <p>Enter an MD5, SHA1, or SHA256 hash to check it against the VirusTotal threat database — no upload needed.</p>
+                <input type="text" id="hash-input" class="cyber-input" placeholder="e.g. d41d8cd98f00b204e9800998ecf8427e" autocomplete="off" style="font-size:0.9rem">
+                <button class="btn-primary" id="scan-hash-btn">Lookup Hash on VirusTotal</button>
+            </div>
+        </div>
+
+        <!-- Scanning Animation Zone -->
+        <div class="card scanning-card hidden" id="scanning-card">
+            <div class="radar-container">
+                <div class="radar"></div>
+                <div class="radar-beam"></div>
+            </div>
+            <h2 class="pulse-text">Analyzing Threat Vector...</h2>
+            <p>Querying Machine Learning & Global Intel Grids</p>
+        </div>
+
+        <!-- Results Zone -->
+        <div class="card results-card hidden" id="results-card">
+            <div class="verdict-banner" id="verdict-banner">
+                <i id="verdict-icon" class="fa-solid fa-circle-check"></i>
+                <h1 id="verdict-title">SAFE</h1>
+            </div>
+            
+            <!-- NEW: Threat Explanation Box -->
+            <div class="explanation-box" id="explanation-box">
+                <h4><i class="fa-solid fa-bolt"></i> Threat Intelligence Report</h4>
+                <p id="threat-explanation">...</p>
+            </div>
+
+            <div class="hash-info">
+                <span class="label">TARGET_ID</span>
+                <span class="value" id="hash-value">...</span>
+            </div>
+
+            <div class="engines-grid">
+                <div class="engine-card">
+                    <h3>ClamAV</h3>
+                    <div class="status" id="clamav-status">-</div>
+                    <p class="details" id="clamav-details">-</p>
+                </div>
+                <div class="engine-card">
+                    <h3>YARA Rules</h3>
+                    <div class="status" id="yara-status">-</div>
+                    <p class="details" id="yara-details">-</p>
+                </div>
+                <div class="engine-card">
+                    <h3>VirusTotal</h3>
+                    <div class="status" id="vt-status">-</div>
+                    <p class="details" id="vt-details">API Not Configured</p>
+                </div>
+            </div>
+
+            <!-- Email Analysis Details (hidden unless email scan) -->
+            <div class="email-result-box hidden" id="email-result-box">
+                <h4><i class="fa-solid fa-chart-pie"></i> Heuristic Score</h4>
+                <div class="score-bar-wrap">
+                    <div class="score-bar" id="score-bar"></div>
+                    <span id="score-text">0/100</span>
+                </div>
+                <div class="indicators-list" id="indicators-list"></div>
+                <div class="url-list-wrap" id="url-list-wrap"></div>
+            </div>
+
+            <button class="btn-primary" id="reset-btn">Analyze New Target</button>
+        </div>
+    </main>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
